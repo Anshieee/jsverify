@@ -150,8 +150,19 @@ describe("shrink", function () {
   });
 
   describe("nearray", function () {
-    jsc.property("shrink of singleton nearray is empty", "nat", function (n) {
-      return jsc.nearray(jsc.nat).shrink([n]).length() === 0;
+    jsc.property("shrinks a singleton without removing its element", "nat", function (n) {
+      var expected = jsc.nat.shrink(n).map(function (x) { return [x]; });
+      return _.isEqual(jsc.nearray(jsc.nat).shrink([n]).toArray(), expected);
+    });
+
+    it("shrinks the last element while preserving the prefix", function () {
+      var candidates = jsc.shrink.nearray(jsc.bool.shrink, [false, true]);
+      chai.expect(candidates.toArray()).to.deep.equal([[true], [false, false]]);
+    });
+
+    it("accepts lazy element shrinks at the minimum length", function () {
+      var shrink = jsc.shrink.nearray(jsc.array(jsc.bool).shrink);
+      chai.expect(shrink([[false]]).toArray()).to.deep.equal([[[]]]);
     });
 
     it("shrinks to smaller nearrays", function () {
